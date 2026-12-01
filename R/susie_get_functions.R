@@ -57,6 +57,8 @@
 #' an \code{num_variables} x \code{num_samples} matrix of effect
 #' sizes; \code{gamma}, an \code{num_variables} x \code{num_samples}
 #' matrix of causal status random draws.
+#' When the fit has slot weights, each single effect is active in a draw
+#' with probability equal to its slot weight.
 #'
 #' \code{susie_get_cs} returns credible sets (CSs) from a susie fit,
 #' as well as summaries of correlation among the variables included in
@@ -226,7 +228,7 @@ susie_get_posterior_samples <- function(susie_fit, num_samples) {
   )
 
   pip <- susie_fit$alpha
-  L <- nrow(pip)
+  slot_weights <- get_slot_weights(susie_fit)
   num_snps <- ncol(pip)
   b_samples <- matrix(as.numeric(NA), num_snps, num_samples)
   gamma_samples <- matrix(as.numeric(NA), num_snps, num_samples)
@@ -234,6 +236,9 @@ susie_get_posterior_samples <- function(susie_fit, num_samples) {
     b <- 0
     if (length(include_idx) > 0) {
       for (l in include_idx) {
+        if (slot_weights[l] < 1 && stats::runif(1) >= slot_weights[l]) {
+          next
+        }
         gamma_l <- rmultinom(1, 1, pip[l, ])
         j <- which(gamma_l != 0)
         if (!is.null(susie_fit$nig))

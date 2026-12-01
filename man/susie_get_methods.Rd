@@ -171,6 +171,8 @@ effect sizes samples and causal status with two components: \code{b},
 an \code{num_variables} x \code{num_samples} matrix of effect
 sizes; \code{gamma}, an \code{num_variables} x \code{num_samples}
 matrix of causal status random draws.
+When the fit has slot weights, each single effect is active in a draw
+with probability equal to its slot weight.
 
 \code{susie_get_cs} returns credible sets (CSs) from a susie fit,
 as well as summaries of correlation among the variables included in
