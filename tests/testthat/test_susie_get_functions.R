@@ -279,6 +279,30 @@ test_that("susie_get_posterior_samples returns all zeros when all V=0", {
   expect_true(all(samples$gamma == 0))
 })
 
+test_that("posterior samples respect slot activation probabilities", {
+  fit <- structure(list(
+    V = rep(1, 3),
+    alpha = diag(3),
+    mu = diag(3),
+    mu2 = diag(3),
+    X_column_scale_factors = rep(1, 3),
+    slot_weights = c(0, 0.25, 1)
+  ), class = "susie")
+
+  set.seed(30)
+  samples <- susie_get_posterior_samples(fit, num_samples = 2000)
+  expect_equal(rowMeans(samples$gamma)[c(1, 3)], c(0, 1))
+  expect_lt(abs(mean(samples$gamma[2, ]) - susie_get_pip(fit)[2]), 0.04)
+  expect_equal(samples$b, samples$gamma)
+
+  fit$slot_weights <- rep(1, 3)
+  set.seed(30)
+  active <- susie_get_posterior_samples(fit, num_samples = 20)
+  fit$slot_weights <- NULL
+  set.seed(30)
+  expect_identical(susie_get_posterior_samples(fit, num_samples = 20), active)
+})
+
 test_that("susie_get_posterior_samples uses all effects when V is not numeric", {
   set.seed(29)
   dat <- simulate_regression(n = 100, p = 50, k = 3)
