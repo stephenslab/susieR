@@ -1,0 +1,107 @@
+% Manuscript-ready section. Requires amsmath and amssymb.
+% Uses an author-name reference to the supplied draft so that no bibliography
+% key is assumed; replace it with the key used in the manuscript.
+\subsection{Binomial SuSiE for splicing counts}
+
+For a given splicing event, let $c_i$ be the number of reads supporting a
+selected junction or inclusion event in sample $i$, and let $t_i$ be the
+total number of reads supporting all alternatives, including those counted
+in $c_i$. Let $x_i$ denote the vector of genotypes for this sample. We model
+the counts conditional on the observed totals as
+\begin{align}
+ c_i\mid z_i,t_i &\sim \operatorname{Binomial}
+       \{t_i,\operatorname{logit}^{-1}(z_i)\},\\
+ z_i &= a+x_i^T b+e_i,\qquad e_i\stackrel{\mathrm{iid}}{\sim}N(0,\sigma^2).
+\end{align}
+Here $a$ is an intercept, $b$ is a vector of genetic effects on latent
+splicing log-odds, and $\sigma^2$ captures residual heterogeneity between
+samples. Integrating over $e_i$ gives a logistic-normal binomial model,
+allowing variability beyond binomial sampling variation. The totals are
+conditioned on rather than modeled, and samples with $t_i=0$ are omitted.
+
+We place a sum-of-single-effects prior on $b$,
+\begin{equation}
+ b=\sum_{l=1}^{L}b_l,\qquad
+ b_l=\gamma_l\theta_l,\qquad
+ \gamma_l\sim\operatorname{Multinomial}(1;\pi_1,\ldots,\pi_p),\qquad
+ \theta_l\sim N(0,V_l),
+\end{equation}
+where $L$ is an upper bound on the number of effects. The variances $V_l$
+may be fixed or estimated by empirical Bayes; a variance of zero removes
+the corresponding effect. When genotypes are standardized for fitting,
+the prior is specified on the standardized coefficient scale and reported
+coefficients are transformed back to the original genotype scale. An
+optional null selection probability allows a single effect to select no
+variant.
+
+Following the split variational inference framework of Denault, Xie and
+Stephens, \emph{High dimensional regression methods for inhomogeneous
+Poisson processes via split-variational inference} (Sections 2 and 5), we
+approximate the joint posterior by
+\begin{equation}
+ q(z,b)=\prod_{i=1}^{n}N(z_i;m_i,v_i)\prod_{l=1}^{L}q_l(b_l).
+\end{equation}
+The intercept is estimated as a point parameter. For centered genotypes,
+its update is $a=n^{-1}\sum_i m_i$. Given the current genetic posterior,
+write $\bar\eta_i=a+x_i^T E_q[b]$. The local Gaussian factor is updated by
+maximizing, up to constants independent of $(m_i,v_i)$,
+\begin{equation}
+ F_i(m_i,v_i)=c_i m_i
+ -t_i E_{N(m_i,v_i)}\!\left[\log\{1+\exp(z_i)\}\right]
+ -\frac{(m_i-\bar\eta_i)^2+v_i}{2\sigma^2}
+ +\frac12\log v_i.
+\end{equation}
+We evaluate the expectation by Gauss--Hermite quadrature and optimize in
+$(m_i,\sqrt{v_i})$, for which the local objective is strictly concave.
+This expression follows directly from the binomial likelihood and
+Gaussian prior, correcting the typographical errors in the expanded
+binomial objective in equation 32 of the supplied draft.
+
+Given these latent factors, the update of $q(b)$ is a Gaussian SuSiE
+regression with response $(m_i)$ and residual variance fixed at
+$\sigma^2$. Each outer iteration performs one iterative Bayesian stepwise
+selection sweep over the single effects. When the latent residual
+variance is estimated, its variational update is
+\begin{equation}
+ \sigma^2\leftarrow\frac{1}{n}\sum_i
+ \left\{(m_i-\bar\eta_i)^2+v_i+
+                 \operatorname{Var}_q(x_i^T b)\right\},
+\end{equation}
+subject to specified positive bounds. In particular, the update includes
+uncertainty in both the latent response and the genetic predictor. If
+$\alpha_{lj}=q_l(\gamma_{lj}=1)$, $\mu_{lj}=E_q[\theta_l\mid\gamma_{lj}=1]$
+and $\mu_{2,lj}=E_q[\theta_l^2\mid\gamma_{lj}=1]$, then
+\begin{equation}
+ \operatorname{Var}_q(x_i^T b)=\sum_l\left\{
+ \sum_j x_{ij}^2\alpha_{lj}\mu_{2,lj}
+ -\left(\sum_j x_{ij}\alpha_{lj}\mu_{lj}\right)^2\right\}.
+\end{equation}
+This calculation uses the centered and, if requested, standardized design
+and its corresponding coefficient moments.
+
+We monitor the joint variational objective, including the binomial
+likelihood, latent Gaussian prior and entropy terms, and the divergence
+$\sum_l\operatorname{KL}\{q_l(b_l)\Vert p_l(b_l)\}$. The binomial expectation
+is evaluated numerically by quadrature. Convergence requires stability of
+this objective and the variational parameters; the overall genetic
+selection problem need not have a unique optimum.
+
+The approximate posterior inclusion probability for variant $j$ is
+$1-\prod_l(1-\alpha_{lj})$, excluding effects whose prior variance is zero
+(numerically, below a small tolerance). Credible sets are constructed from
+the single-effect inclusion probabilities and may be filtered by genotype
+correlation. Effect estimates describe changes in latent log-odds per
+allele. For observed samples, the posterior mean splicing probability is
+$E_{N(m_i,v_i)}[\operatorname{logit}^{-1}(z_i)]$ and the corresponding
+underlying expected count is this probability multiplied by $t_i$.
+For a new sample, we instead integrate residual heterogeneity at the
+posterior mean coefficients:
+$E_{e\sim N(0,\hat\sigma^2)}[\operatorname{logit}^{-1}
+(\hat a+x_i^T\hat b+e)]$. This prediction does not integrate uncertainty
+in coefficients or hyperparameters.
+
+This model concerns one event relative to its alternatives. Separate
+event fits do not impose a joint multinomial constraint. Residual variance
+can be weakly identified when all totals equal one, so it may be preferable
+to fix it in that setting. The current implementation does not include a
+separate nuisance-covariate block or fit the exact $\sigma^2=0$ boundary.

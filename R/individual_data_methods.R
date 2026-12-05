@@ -301,7 +301,8 @@ loglik.individual <- function(data, params, model, V, ser_stats, l = NULL, ...) 
   }
 
   ser_res <- apply_ser_lbf(model, lbf, ser_stats$shat2, l,
-                           exact_prior = params$use_NIG)
+                           exact_prior = params$use_NIG ||
+                             isTRUE(params$exact_prior_weights))
 
   # Store in model if l is provided, otherwise return lbf_model for prior variance optimization
   if (!is.null(l)) {

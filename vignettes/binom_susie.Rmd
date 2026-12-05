@@ -1,0 +1,175 @@
+---
+title: "Fine-mapping splicing counts with binomial SuSiE"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fine-mapping splicing counts with binomial SuSiE}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                     fig.width = 6, fig.height = 3.5)
+library(susieR)
+```
+
+## What are the observations?
+
+For one splicing event, `count[i]` is the number of reads supporting the
+selected junction or inclusion event in sample `i`. `total_count[i]` is the
+number supporting all alternatives in the same event or junction cluster,
+**including** those in `count[i]`. For example, 12 inclusion reads and 8
+exclusion reads give `count = 12` and `total_count = 20`.
+
+Rows of the genotype matrix `X` must match the samples in these two vectors.
+Fit the counts themselves: 1/2 and 50/100 have the same observed proportion
+but provide different amounts of information. The total is conditioned on;
+the model does not explain why a sample has more reads.
+
+## The model and its connection to split variational inference
+
+Let $c_i$ and $t_i$ denote the count and total for sample $i$. We fit
+
+$$
+c_i\mid z_i \sim \operatorname{Binomial}(t_i,\operatorname{logit}^{-1}(z_i)),
+\qquad z_i = a + x_i^T b + e_i,\qquad e_i\sim N(0,\sigma^2).
+$$
+
+The genetic effects have the usual SuSiE prior:
+$b=\sum_{l=1}^L b_l$, where each $b_l$ selects one variant and assigns it a
+normal effect with mean zero and variance $V_l$. Estimating $V_l=0$ removes
+that effect. The intercept $a$ is a point estimate. The variance $\sigma^2$
+describes differences in latent splicing log-odds between samples after
+accounting for the genetic mean; it allows extra-binomial variability.
+
+The algorithm follows Denault, Xie and Stephens, *High dimensional regression
+methods for inhomogeneous Poisson processes via split-variational inference*,
+Sections 2 and 5, especially the binomial case in equations 32-33. It also
+follows the binomial Gaussian approximation in `fsusieR::Binomial_fSuSiE`.
+Here the response is one event per sample, so the Gaussian regression block
+is ordinary SuSiE and no wavelet transform is needed.
+
+We approximate the posterior by $q(b)\prod_i N(z_i;m_i,v_i)$ and alternate:
+
+1. Update each $(m_i,v_i)$ using the binomial likelihood and a Gaussian prior
+   with mean $a+x_i^T E_q[b]$ and variance $\sigma^2$.
+2. Use $m_i$ as a Gaussian response and perform one ordinary SuSiE IBSS
+   sweep, keeping the Gaussian residual variance fixed at $\sigma^2$.
+3. If requested, update the residual variance as
+   $$\sigma^2\leftarrow \frac{1}{n}\sum_i\left[
+     (m_i-a-x_i^TE_q[b])^2 + v_i + \operatorname{Var}_q(x_i^T b)\right].$$
+
+With an intercept, this calculation uses centered genotype columns.
+The last term respects the mutually exclusive variant choices within each
+single effect; treating coefficients within a single effect as independent
+would give the wrong variance.
+
+The local objective, up to constants, is
+
+$$
+c_i m_i-t_i E_{N(m_i,v_i)}[\log(1+\exp z_i)]
+-\frac{(m_i-a-x_i^TE_q[b])^2+v_i}{2\sigma^2}+\frac12\log v_i.
+$$
+
+This expression is obtained directly from the likelihood and prior. The
+displayed expansion of equation 32 in the supplied draft contains sign and
+transcription errors. Gauss-Hermite quadrature evaluates the expectation;
+the code optimizes over the mean and **standard deviation**, where the local
+objective is strictly concave. The genetic selection problem can still have
+local optima. `fit$elbo` includes the genetic KL terms and all latent entropy
+terms, using quadrature for the binomial expectation.
+
+## A small example
+
+```{r simulate}
+set.seed(18)
+n <- 160
+p <- 12
+X <- matrix(rbinom(n * p, 2, 0.35), n, p)
+colnames(X) <- paste0("snp", seq_len(p))
+total_count <- sample(30:70, n, replace = TRUE)
+z <- -1 + 1.5 * X[, 3] + rnorm(n, sd = 0.4)
+count <- rbinom(n, total_count, plogis(z))
+```
+
+```{r fit}
+fit <- binom_susie(X, count, total_count, L = 2)
+c(converged = fit$converged, iterations = fit$niter, sigma2 = fit$sigma2)
+sort(fit$pip, decreasing = TRUE)
+fit$sets$cs
+```
+
+PIPs summarize each variant's approximate posterior probability of having a
+nonzero effect. A credible set collects variants whose probabilities of
+being selected for one single effect reach the requested coverage. It does
+not mean that every variant in the set is causal. As with SuSiE, these are
+model-based, approximate posterior summaries, not guaranteed frequentist
+coverage statements.
+
+`fit$lbf`, `fit$lbf_variable`, and the Bayes-factor column in `summary(fit)`
+refer to the final Gaussian working regression. They are not marginal
+Bayes factors for the binomial model.
+
+```{r effects}
+effect <- coef(fit)[-1]
+data.frame(variant = colnames(X), pip = fit$pip,
+           log_odds_effect = effect,
+           posterior_sd = susie_get_posterior_sd(fit),
+           odds_multiplier = exp(effect))
+```
+
+`coef(fit)` starts with the intercept. The remaining coefficients are on the
+original `X` scale, even when `standardize = TRUE`. With allele dosages, a
+coefficient of 0.5 represents a per-allele shift of 0.5 in latent log-odds;
+`exp(0.5)` is the corresponding conditional odds multiplier. Exponentiating
+a posterior mean is a plug-in summary, not the posterior mean odds ratio.
+It is also not the odds ratio of probabilities averaged over heterogeneity.
+
+## Which fitted quantity should I use?
+
+| Quantity | Interpretation |
+|:---|:---|
+| `fit$linear_predictor` | Genetic mean log-odds, including the intercept. |
+| `fit$latent_mean`, `fit$latent_variance` | Gaussian posterior moments of each sample's log-odds, informed by its observed counts. |
+| `fit$posterior_probability` | Posterior mean splicing probability for each observed sample. |
+| `fit$posterior_counts` | Posterior mean underlying expected count, equal to total times posterior probability. |
+| `predict(fit, newx = Xnew)` | Probability for new samples, integrating residual heterogeneity at the estimated genetic coefficients. |
+| `fit$fitted`, `fit$fitted_counts` | The same predictions at the retained training design, and those probabilities times the totals. |
+| `fit$sigma2` | Residual variance of latent log-odds, not a variance of counts or proportions. |
+
+```{r probabilities}
+head(data.frame(observed = count / total_count,
+                posterior = fit$posterior_probability,
+                predicted = predict(fit)))
+```
+
+The posterior probability uses the sample's counts; a prediction for a new
+sample cannot use them. Both calculations integrate a logistic-normal
+distribution, so neither is generally the sigmoid of its corresponding
+mean log-odds. Predictions integrate residual heterogeneity but do not
+integrate coefficient or hyperparameter uncertainty.
+
+## Practical choices
+
+- `L`, `prior_weights`, `null_weight`, `standardize`, `coverage` and
+  `min_abs_corr` have their usual SuSiE roles. The initial prior variance is
+  `scaled_prior_variance` times the larger of the empirical-logit variance
+  and the initial latent residual variance. This reference scale is fixed
+  throughout fitting, including when `estimate_prior_variance = FALSE`.
+- A row with zero total reads contributes no information and is omitted.
+  Use `fit$sample_index` to match sample-level outputs to the original data.
+  `predict(fit, newx = X)` returns predictions for every supplied row.
+- Zero successes and all-success observations within individual samples are
+  supported. When an intercept is fitted, an event with no successes or no
+  failures across all samples is rejected because that intercept has no
+  finite estimate.
+- With totals of one, latent variance can be weakly identified. Set
+  `estimate_residual_variance = FALSE` and choose `residual_variance`
+  explicitly. This implementation requires a positive value.
+- Check `fit$converged` and `fit$elbo`. Increase `max_iter` if needed.
+  For large latent variances, refit with a higher `quadrature_order` to
+  assess quadrature sensitivity.
+- This version analyzes one event at a time and does not include a separate
+  nuisance-covariate block. Adding ancestry or batch columns to `X` would
+  subject those columns to the same sparse selection prior. Separate event
+  fits do not guarantee that predicted junction proportions sum to one.

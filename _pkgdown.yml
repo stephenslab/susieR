@@ -60,6 +60,7 @@ articles:
       individual-level and summary statistics data.
     contents:
     - finemapping
+    - binom_susie
     - finemapping_summary_statistics
     - susie_rss
     - susierss_diagnostic
