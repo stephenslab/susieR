@@ -6,8 +6,8 @@ S3method(get_objective,default)
 S3method(ibss_initialize,default)
 S3method(post_loglik_prior_hook,default)
 S3method(pre_loglik_prior_hook,default)
-S3method(predict,mr.ash)
 S3method(predict,binom_susie)
+S3method(predict,mr.ash)
 S3method(predict,susie)
 S3method(print,slot_prior)
 S3method(print,summary.susie)
@@ -70,73 +70,91 @@ export(susie_trendfilter)
 export(susie_workhorse)
 export(univar.order)
 export(univariate_regression)
-importFrom(Matrix,colMeans)
-importFrom(Matrix,colSums)
-importFrom(Matrix,crossprod)
-importFrom(Matrix,forceSymmetric)
-importFrom(Matrix,isSymmetric)
-importFrom(Matrix,rowSums)
-importFrom(Matrix,sparseMatrix)
-importFrom(Matrix,summary)
-importFrom(Matrix,t)
-importFrom(Matrix,tcrossprod)
-importFrom(Rfast,colVars)
-importFrom(Rfast,cora)
-importFrom(Rfast,is.symmetric)
-importFrom(Rfast,med)
-importFrom(Rfast,upper_tri)
-importFrom(crayon,blue)
-importFrom(crayon,bold)
-importFrom(crayon,combine_styles)
-importFrom(crayon,cyan)
-importFrom(crayon,green)
-importFrom(crayon,has_color)
-importFrom(crayon,magenta)
-importFrom(crayon,silver)
-importFrom(crayon,yellow)
-importFrom(ggplot2,.data)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,aes_string)
-importFrom(ggplot2,annotate)
-importFrom(ggplot2,geom_abline)
-importFrom(ggplot2,geom_col)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,ggtitle)
-importFrom(ggplot2,labs)
-importFrom(ggplot2,theme_bw)
-importFrom(ggplot2,theme_classic)
-importFrom(grDevices,dev.off)
-importFrom(grDevices,pdf)
-importFrom(graphics,legend)
-importFrom(graphics,par)
-importFrom(graphics,plot)
-importFrom(graphics,points)
-importFrom(graphics,segments)
-importFrom(matrixStats,colSds)
-importFrom(matrixStats,logSumExp)
+importFrom(Matrix,
+  colMeans,
+  colSums,
+  crossprod,
+  forceSymmetric,
+  isSymmetric,
+  rowSums,
+  sparseMatrix,
+  summary,
+  t,
+  tcrossprod
+)
+importFrom(Rfast,
+  colVars,
+  cora,
+  is.symmetric,
+  med,
+  upper_tri
+)
+importFrom(crayon,
+  blue,
+  bold,
+  combine_styles,
+  cyan,
+  green,
+  has_color,
+  magenta,
+  silver,
+  yellow
+)
+importFrom(ggplot2,
+  .data,
+  aes,
+  aes_string,
+  annotate,
+  geom_abline,
+  geom_col,
+  geom_line,
+  geom_point,
+  ggplot,
+  ggtitle,
+  labs,
+  theme_bw,
+  theme_classic
+)
+importFrom(grDevices,
+  dev.off,
+  pdf
+)
+importFrom(graphics,
+  legend,
+  par,
+  plot,
+  points,
+  segments
+)
+importFrom(matrixStats,
+  colSds,
+  logSumExp
+)
 importFrom(methods,as)
 importFrom(mixsqp,mixsqp)
 importFrom(reshape,melt)
-importFrom(stats,.lm.fit)
-importFrom(stats,coef)
-importFrom(stats,cor)
-importFrom(stats,dnorm)
-importFrom(stats,lm)
-importFrom(stats,median)
-importFrom(stats,optim)
-importFrom(stats,optimize)
-importFrom(stats,plogis)
-importFrom(stats,pnorm)
-importFrom(stats,predict)
-importFrom(stats,qnorm)
-importFrom(stats,quantile)
-importFrom(stats,rmultinom)
-importFrom(stats,rnorm)
-importFrom(stats,sd)
-importFrom(stats,summary.lm)
-importFrom(stats,var)
-importFrom(utils,head)
-importFrom(utils,modifyList)
+importFrom(stats,
+  .lm.fit,
+  coef,
+  cor,
+  dnorm,
+  lm,
+  median,
+  optim,
+  optimize,
+  plogis,
+  pnorm,
+  predict,
+  qnorm,
+  quantile,
+  rmultinom,
+  rnorm,
+  sd,
+  summary.lm,
+  var
+)
+importFrom(utils,
+  head,
+  modifyList
+)
 useDynLib(susieR, .registration = TRUE)

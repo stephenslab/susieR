@@ -57,5 +57,5 @@ Suggests:
 LazyData: yes
 LazyDataCompression: xz
 NeedsCompilation: yes
-RoxygenNote: 7.3.3
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.0

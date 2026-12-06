@@ -176,8 +176,8 @@ An object of classes \code{binom_susie} and \code{susie}. The usual
   posterior mean underlying expected count, not the observed count.}
 \item{sigma2}{Latent residual variance on the log-odds scale.}
 \item{lbf, lbf_variable}{Single-effect log Bayes factors for the final
-Gaussian working responses. These are not marginal binomial Bayes
-factors; the same distinction applies to the values in \code{summary}.}
+  Gaussian working responses. These are not marginal binomial Bayes
+  factors; the same distinction applies to the values in \code{summary}.}
 \item{elbo}{Joint variational objective evaluated by quadrature, including
   the binomial constants and all prior/KL and entropy terms.}
 \item{converged, niter}{Convergence status and number of outer iterations.}

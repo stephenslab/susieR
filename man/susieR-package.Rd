@@ -21,6 +21,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Peter Carbonetto \email{peter.carbonetto@gmail.com}
   \item Gao Wang \email{wang.gao@columbia.edu}
   \item Yuxin Zou
   \item Alexander McCreight

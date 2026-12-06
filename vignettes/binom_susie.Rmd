@@ -84,8 +84,8 @@ terms, using quadrature for the binomial expectation.
 ```{r simulate}
 set.seed(18)
 n <- 160
-p <- 12
-X <- matrix(rbinom(n * p, 2, 0.35), n, p)
+p <- 100
+X <-abs(N3finemapping$X)[1:n, 1:p]
 colnames(X) <- paste0("snp", seq_len(p))
 total_count <- sample(30:70, n, replace = TRUE)
 z <- -1 + 1.5 * X[, 3] + rnorm(n, sd = 0.4)
