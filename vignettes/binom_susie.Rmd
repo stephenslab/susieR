@@ -42,7 +42,7 @@ that effect. The intercept $a$ is a point estimate. The variance $\sigma^2$
 describes differences in latent splicing log-odds between samples after
 accounting for the genetic mean; it allows extra-binomial variability.
 
-The algorithm follows Denault, Xie and Stephens, *High dimensional regression
+The original `binom_susie()` algorithm follows Denault, Xie and Stephens, *High dimensional regression
 methods for inhomogeneous Poisson processes via split-variational inference*,
 Sections 2 and 5, especially the binomial case in equations 32-33. It also
 follows the binomial Gaussian approximation in `fsusieR::Binomial_fSuSiE`.
@@ -124,6 +124,50 @@ coefficient of 0.5 represents a per-allele shift of 0.5 in latent log-odds;
 `exp(0.5)` is the corresponding conditional odds multiplier. Exponentiating
 a posterior mean is a plug-in summary, not the posterior mean odds ratio.
 It is also not the odds ratio of probabilities averaged over heterogeneity.
+
+## Integrated binomial SuSiE
+
+`binom_susie_integrated()` fits the same logistic-normal observation model.
+It integrates the independent Gaussian logit deviation out of each row's
+likelihood before updating genetic effects. There is no separate variational
+factor for each latent logit. This differs from the split VA in
+`binom_susie()`. Both methods use the SuSiE single-effect representation.
+
+The integrated method uses adaptive quadrature for the logit deviation,
+then a local quadratic approximation using the marginal score and observed
+information. It recenters this approximation each sweep. The variance
+profile includes a second-order adjustment for genetic uncertainty. The
+joint posterior over genetic effects remains approximate. Its
+`objective` trace is a convergence diagnostic that may decrease. Avoid
+comparing it with the split fit's `elbo`. The working log Bayes factors
+also use a local quadratic approximation.
+
+```{r integrated}
+integrated <- binom_susie_integrated(X, count, total_count, L = 2)
+c(converged = integrated$converged, sigma = sqrt(integrated$sigma2))
+head(sort(integrated$pip, decreasing = TRUE))
+integrated$sets$cs
+head(predict(integrated, newx = X))
+```
+
+To fix the residual logit SD at a value s, set
+`residual_variance = s^2` and `estimate_residual_variance = FALSE`.
+The integrated method handles zero variance with the ordinary binomial
+likelihood, including the exact zero boundary in its variance search.
+
+```{r zero-dispersion}
+fixed_zero <- binom_susie_integrated(
+  X, count, total_count, L = 2, residual_variance = 0,
+  estimate_residual_variance = FALSE)
+stopifnot(fixed_zero$sigma2 == 0)
+```
+
+Use a dense genotype matrix with variable columns among positive-depth
+samples. Check `converged` and the effect of raising `quadrature_order`
+from 12 to 24. Increasing `max_iter` or reducing `damping` may help
+with oscillation. Empirical coverage can be below nominal, especially
+with multiple signals. The practical guidance below on latent Gaussian
+factors and positive variance bounds applies to the original split fit.
 
 ## Which fitted quantity should I use?
 

@@ -19,6 +19,27 @@ extern "C" SEXP _susieR_caisa_cpp(SEXP X, SEXP w, SEXP sa2, SEXP pi_init, SEXP b
     return cpp11::as_sexp(caisa_cpp(cpp11::as_cpp<cpp11::decay_t<const doubles_matrix<>&>>(X), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(w), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(sa2), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(pi_init), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(beta_init), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(r_init), cpp11::as_cpp<cpp11::decay_t<double>>(sigma2), cpp11::as_cpp<cpp11::decay_t<const integers&>>(o_r), cpp11::as_cpp<cpp11::decay_t<int>>(maxiter), cpp11::as_cpp<cpp11::decay_t<int>>(miniter), cpp11::as_cpp<cpp11::decay_t<double>>(convtol), cpp11::as_cpp<cpp11::decay_t<double>>(epstol), cpp11::as_cpp<cpp11::decay_t<std::string>>(method_q), cpp11::as_cpp<cpp11::decay_t<bool>>(updatepi), cpp11::as_cpp<cpp11::decay_t<bool>>(updatesigma), cpp11::as_cpp<cpp11::decay_t<bool>>(verbose)));
   END_CPP11
 }
+// integrate.cpp
+writable::list marginal_cpp(const doubles& y, const doubles& m, const doubles& eta, double tau, const doubles& nodes, const doubles& weights);
+extern "C" SEXP _susieR_marginal_cpp(SEXP y, SEXP m, SEXP eta, SEXP tau, SEXP nodes, SEXP weights) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(marginal_cpp(cpp11::as_cpp<cpp11::decay_t<const doubles&>>(y), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(m), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(eta), cpp11::as_cpp<cpp11::decay_t<double>>(tau), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(nodes), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(weights)));
+  END_CPP11
+}
+// integrate.cpp
+double profile_cpp(const doubles& y, const doubles& m, const doubles& eta, const doubles& v, double tau, double lower, double upper, const doubles& nodes, const doubles& weights);
+extern "C" SEXP _susieR_profile_cpp(SEXP y, SEXP m, SEXP eta, SEXP v, SEXP tau, SEXP lower, SEXP upper, SEXP nodes, SEXP weights) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(profile_cpp(cpp11::as_cpp<cpp11::decay_t<const doubles&>>(y), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(m), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(eta), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(v), cpp11::as_cpp<cpp11::decay_t<double>>(tau), cpp11::as_cpp<cpp11::decay_t<double>>(lower), cpp11::as_cpp<cpp11::decay_t<double>>(upper), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(nodes), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(weights)));
+  END_CPP11
+}
+// integrate.cpp
+writable::list sweep_cpp(const doubles_matrix<>& X, const doubles& eta, const doubles& g, const doubles& w, double intercept, const doubles_matrix<>& oldfit, const doubles& V, const doubles& pi, bool estimate, bool fit_intercept, double null_threshold);
+extern "C" SEXP _susieR_sweep_cpp(SEXP X, SEXP eta, SEXP g, SEXP w, SEXP intercept, SEXP oldfit, SEXP V, SEXP pi, SEXP estimate, SEXP fit_intercept, SEXP null_threshold) {
+  BEGIN_CPP11
+    return cpp11::as_sexp(sweep_cpp(cpp11::as_cpp<cpp11::decay_t<const doubles_matrix<>&>>(X), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(eta), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(g), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(w), cpp11::as_cpp<cpp11::decay_t<double>>(intercept), cpp11::as_cpp<cpp11::decay_t<const doubles_matrix<>&>>(oldfit), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(V), cpp11::as_cpp<cpp11::decay_t<const doubles&>>(pi), cpp11::as_cpp<cpp11::decay_t<bool>>(estimate), cpp11::as_cpp<cpp11::decay_t<bool>>(fit_intercept), cpp11::as_cpp<cpp11::decay_t<double>>(null_threshold)));
+  END_CPP11
+}
 // mr_ash_rss.cpp
 writable::list mr_ash_rss_cpp(const doubles& bhat, const doubles& shat, const doubles& z, const doubles_matrix<>& R, double var_y, int n, double sigma2_e, const doubles& s0, const doubles& w0, const doubles& mu1_init, double tol, int max_iter, bool update_w0, bool update_sigma, bool compute_ELBO, bool standardize);
 extern "C" SEXP _susieR_mr_ash_rss_cpp(SEXP bhat, SEXP shat, SEXP z, SEXP R, SEXP var_y, SEXP n, SEXP sigma2_e, SEXP s0, SEXP w0, SEXP mu1_init, SEXP tol, SEXP max_iter, SEXP update_w0, SEXP update_sigma, SEXP compute_ELBO, SEXP standardize) {
@@ -30,8 +51,11 @@ extern "C" SEXP _susieR_mr_ash_rss_cpp(SEXP bhat, SEXP shat, SEXP z, SEXP R, SEX
 extern "C" {
 static const R_CallMethodDef CallEntries[] = {
     {"_susieR_caisa_cpp",      (DL_FUNC) &_susieR_caisa_cpp,      16},
+    {"_susieR_marginal_cpp",   (DL_FUNC) &_susieR_marginal_cpp,    6},
     {"_susieR_mr_ash_rss_cpp", (DL_FUNC) &_susieR_mr_ash_rss_cpp, 16},
+    {"_susieR_profile_cpp",    (DL_FUNC) &_susieR_profile_cpp,     9},
     {"_susieR_random_order",   (DL_FUNC) &_susieR_random_order,    2},
+    {"_susieR_sweep_cpp",      (DL_FUNC) &_susieR_sweep_cpp,      11},
     {NULL, NULL, 0}
 };
 }

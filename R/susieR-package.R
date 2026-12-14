@@ -1,4 +1,6 @@
 #' @keywords internal
+#' @importFrom stats cov2cor setNames uniroot
+#' @importFrom utils tail
 "_PACKAGE"
 
 # The following block is used by usethis to automatically manage

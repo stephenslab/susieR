@@ -40,6 +40,33 @@ questions, get our support or provide us feedback; please
 [send pull requests](https://github.com/stephenslab/susieR/pulls) if
 you have helped fixing bugs or making improvements to the source code.
 
+## Binomial counts on the `susie_binomial` branch
+
+This branch includes an experimental integrated binomial model for fine-mapping
+counts such as splice junction usage. Install from a fresh R session with a
+compiler toolchain available.
+
+```r
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("stephenslab/susieR", ref = "susie_binomial",
+                        upgrade = "never")
+
+set.seed(11)
+X <- matrix(rbinom(100 * 12, 2, 0.35), 100)
+M <- sample(5:10, 100, replace = TRUE)
+y <- rbinom(100, M, plogis(-1 + 0.9 * X[, 1]))
+fit <- susieR::binom_susie_integrated(X, count = y, total_count = M, L = 3)
+c(converged = fit$converged, sigma = sqrt(fit$sigma2), top_snp = which.max(fit$pip))
+```
+
+The total includes the successes. The model estimates extra variation on the
+logit scale and allows zero variance. Use `residual_variance = 0` together
+with `estimate_residual_variance = FALSE` for a fixed logistic likelihood.
+The genetic posterior uses a local quadratic approximation. Check convergence
+and assess credible set calibration for the data at hand. The original
+`binom_susie()` split fit is still available. See the
+[binomial vignette](vignettes/binom_susie.Rmd) for details.
+
 ## Quick Start
 
 Install susieR from [CRAN](https://cran.r-project.org/package=susieR):

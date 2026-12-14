@@ -19,7 +19,9 @@
 #'
 #' @return \code{susie_get_objective} returns the evidence lower bound
 #' (ELBO) achieved by the fitted susie model and, optionally, at each
-#' iteration of the IBSS fitting procedure.
+#' iteration of the IBSS fitting procedure. For \code{binom_susie_integrated},
+#' it returns the approximate marginal objective instead. That diagnostic
+#' can decrease and is on a different scale from the split ELBO.
 #'
 #' \code{susie_get_residual_variance} returns the (estimated or
 #' fixed) residual variance parameter.
@@ -100,6 +102,10 @@
 #' @export
 #'
 susie_get_objective <- function(res, last_only = TRUE, warning_tol = 1e-6) {
+  if (inherits(res, "integrated_susie")) {
+    # Recentered quadratics have a diagnostic trace, with no monotonicity guarantee.
+    return(if (last_only) res$objective[length(res$objective)] else res$objective)
+  }
   if (any(diff(res$elbo) < -warning_tol, na.rm = TRUE)) {
     warning_message("Objective is decreasing")
   }

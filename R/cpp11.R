@@ -8,6 +8,18 @@ caisa_cpp <- function(X, w, sa2, pi_init, beta_init, r_init, sigma2, o_r, maxite
   .Call(`_susieR_caisa_cpp`, X, w, sa2, pi_init, beta_init, r_init, sigma2, o_r, maxiter, miniter, convtol, epstol, method_q, updatepi, updatesigma, verbose)
 }
 
+marginal_cpp <- function(y, m, eta, tau, nodes, weights) {
+  .Call(`_susieR_marginal_cpp`, y, m, eta, tau, nodes, weights)
+}
+
+profile_cpp <- function(y, m, eta, v, tau, lower, upper, nodes, weights) {
+  .Call(`_susieR_profile_cpp`, y, m, eta, v, tau, lower, upper, nodes, weights)
+}
+
+sweep_cpp <- function(X, eta, g, w, intercept, oldfit, V, pi, estimate, fit_intercept, null_threshold) {
+  .Call(`_susieR_sweep_cpp`, X, eta, g, w, intercept, oldfit, V, pi, estimate, fit_intercept, null_threshold)
+}
+
 mr_ash_rss_cpp <- function(bhat, shat, z, R, var_y, n, sigma2_e, s0, w0, mu1_init, tol, max_iter, update_w0, update_sigma, compute_ELBO, standardize) {
   .Call(`_susieR_mr_ash_rss_cpp`, bhat, shat, z, R, var_y, n, sigma2_e, s0, w0, mu1_init, tol, max_iter, update_w0, update_sigma, compute_ELBO, standardize)
 }

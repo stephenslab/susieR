@@ -13,6 +13,7 @@ docs
 pixi.lock
 **/*.html
 **/*.so
+**/*.dll
 **/*.o
 susieR.Rcheck
 **/.*.swp

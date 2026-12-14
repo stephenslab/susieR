@@ -133,7 +133,9 @@ a reported CS when calculating PIP.}
 \value{
 \code{susie_get_objective} returns the evidence lower bound
 (ELBO) achieved by the fitted susie model and, optionally, at each
-iteration of the IBSS fitting procedure.
+iteration of the IBSS fitting procedure. For \code{binom_susie_integrated},
+it returns the approximate marginal objective instead. That diagnostic
+can decrease and is on a different scale from the split ELBO.
 
 \code{susie_get_residual_variance} returns the (estimated or
 fixed) residual variance parameter.
