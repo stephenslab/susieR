@@ -173,7 +173,9 @@ compute_ser_statistics.individual <- function(data, params, model, l, ...) {
   # Optimization parameters
   if (params$unmappable_effects == "inf") {
     optim_init   <- model$V[l]
-    optim_bounds <- c(0, 1)
+    # V has units of y^2, so 1 can be too small an upper bound. The lbf of
+    # variable j decreases in V beyond betahat[j]^2 - shat2[j].
+    optim_bounds <- c(0, max(c(betahat^2 - shat2, 1), na.rm = TRUE))
     optim_scale  <- "linear"
   } else {
     optim_init   <- log(max(c(betahat^2 - shat2, 1), na.rm = TRUE))
