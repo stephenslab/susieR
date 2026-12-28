@@ -1158,3 +1158,25 @@ test_that("susie_rss_lambda errors when lambda argument is missing", {
     "requires lambda"
   )
 })
+
+test_that("SuSiE-inf results do not depend on the units of y", {
+  set.seed(1)
+  n <- 500; p <- 50
+  X <- matrix(as.numeric(rbinom(n * p, 2, 0.3)), n, p)
+  y <- drop(X[, c(5, 40)] %*% c(0.4, -0.35) + rnorm(n))
+  Xc <- scale(X, center = TRUE, scale = FALSE)
+  yc <- y - mean(y)
+
+  fit1 <- susie(X, y, L = 5, unmappable_effects = "inf")
+  expect_true(all(fit1$pip[c(5, 40)] > 0.95))
+  for (unit in c(100, 1e4)) {
+    fit2 <- susie(X, y * unit, L = 5, unmappable_effects = "inf")
+    fit3 <- susie_ss(crossprod(Xc), drop(crossprod(Xc, yc)) * unit,
+                     sum(yc^2) * unit^2, n, L = 5,
+                     unmappable_effects = "inf")
+    expect_equal(fit2$pip, fit1$pip, tolerance = 1e-4)
+    expect_equal(fit3$pip, fit1$pip, tolerance = 1e-4)
+    expect_equal(fit2$V / unit^2, fit1$V, tolerance = 1e-3)
+    expect_equal(fit3$V / unit^2, fit1$V, tolerance = 1e-3)
+  }
+})
